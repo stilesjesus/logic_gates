@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow Master - Logic Gate Learning Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="header">
+            <h1>Flow Master</h1>
+            <p>Learn Logic Gates Through Flow Puzzles</p>
+        </div>
+        
+        <div id="levelInfo">
+            <div>Level: <span id="levelNumber">Tutorial</span></div>
+            <div>Gate: <span id="gateType">Introduction</span></div>
+            <div>Score: <span id="score">0</span></div>
+        </div>
+
+        <div id="gameArea">
+            <div id="canvasContainer">
+                <canvas id="gameCanvas" width="600" height="400"></canvas>
+                <div id="tutorialOverlay">
+                    <div id="tutorialBox">
+                        <h2 id="tutorialTitle">Welcome to Flow Master!</h2>
+                        <p id="tutorialText">In this game, you'll learn how logic gates work by connecting flows.</p>
+                        <button id="tutorialNext">Next</button>
+                        <button id="tutorialSkip">Skip Tutorial</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="sidePanel">
+                <h3>Gate Logic</h3>
+                <div id="truthTable"></div>
+                <div id="gateDescription"></div>
+                
+                <!-- Gate Selector for Build Levels -->
+                <div id="gateSelector">
+                    <h3>Available Gates</h3>
+                    <div id="gateOptions"></div>
+                    <div id="buildInfo">
+                        <p>Click a gate type, then click on the grid to place it.</p>
+                        <p>Gates used: <span id="gatesUsed">0</span> / <span id="maxGates">0</span></p>
+                    </div>
+                </div>
+
+                <!-- Clock Controls for Clock-Enabled Levels -->
+                <div id="clockControls" style="display: none;">
+                    <h3>Clock Simulation</h3>
+                    <div style="margin: 10px 0;">
+                        <button id="clockStepBtn">Clock Step</button>
+                        <button id="clockAutoBtn">Auto Clock</button>
+                        <button id="clockResetBtn">Reset State</button>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <label for="clockSpeed">Clock Speed: </label>
+                        <input type="range" id="clockSpeed" min="100" max="2000" value="500" style="width: 100px;">
+                        <span id="clockSpeedValue">500ms</span>
+                    </div>
+                    <div style="font-size: 0.9em; color: #aaa;">
+                        <p>Step: Advance clock by one cycle</p>
+                        <p>Auto: Continuous clocking</p>
+                        <p>Feedback loops maintain state between cycles</p>
+                        <p>Clock cycles: <span id="clockCount">0</span></p>
+                        <p>Clock state: <span id="clockState">LOW</span></p>
+                    </div>
+                </div>
+
+                <!-- LED Display for Counters -->
+                <div id="ledDisplay" style="display: none;">
+                    <h3>Output Display</h3>
+                    <div id="ledContainer" style="background: #000; padding: 15px; border-radius: 10px; margin: 10px 0;">
+                        <canvas id="ledCanvas" width="200" height="100" style="display: block; margin: 0 auto;"></canvas>
+                    </div>
+                    <div id="binaryDisplay" style="text-align: center; margin: 10px 0; font-size: 1.2em; color: #00ff00; font-family: monospace;">
+                        Binary: <span id="binaryValue">00</span>
+                    </div>
+                    <div id="decimalDisplay" style="text-align: center; margin: 10px 0; font-size: 1.2em; color: #00d4ff; font-family: monospace;">
+                        Decimal: <span id="decimalValue">0</span>
+                    </div>
+                </div>
+
+                <!-- Terminal Output -->
+                <div id="terminalOutput" style="display: none;">
+                    <h3>Terminal</h3>
+                    <div id="terminal" style="background: #000; color: #00ff00; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 12px; height: 150px; overflow-y: scroll; border: 1px solid #333;">
+                        <div>Logic Circuit Simulator v1.0</div>
+                        <div>Ready for simulation...</div>
+                    </div>
+                </div>
+
+                <!-- Trace Display for Delay Circuits -->
+                <div id="traceDisplay" style="display: none;">
+                    <h3>Signal Trace</h3>
+                    <div id="traceContainer" style="background: #000; padding: 10px; border-radius: 5px; margin: 10px 0; font-family: monospace; font-size: 11px;">
+                        <div style="color: #00ff00; margin-bottom: 5px;">
+                            IN:  <span id="inputTrace">--------</span>
+                        </div>
+                        <div style="color: #00d4ff;">
+                            OUT: <span id="outputTrace">--------</span>
+                        </div>
+                        <div style="color: #888; margin-top: 5px; font-size: 10px;">
+                            Last 8 samples (newest on right)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Truth Table Tester for Full Adder -->
+                <div id="truthTableTester" style="display: none;">
+                    <h3>Truth Table Tester</h3>
+                    <div style="background: #0f3460; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                        <div style="margin-bottom: 10px;">
+                            <button id="testAllCases" style="background: #ff8c42; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; margin-right: 5px;">Test All Cases</button>
+                            <button id="testSingleCase" style="background: #00d4ff; color: #0a1929; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Test Current</button>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <label style="color: #00d4ff;">A: <input type="checkbox" id="inputA" /></label>
+                            <label style="color: #00d4ff;">B: <input type="checkbox" id="inputB" /></label>
+                            <label style="color: #00d4ff;">Cin: <input type="checkbox" id="inputCin" /></label>
+                        </div>
+                        <div id="testResults" style="font-family: monospace; font-size: 11px; color: #00ff00; min-height: 60px; background: #000; padding: 5px; border-radius: 3px;">
+                            Click "Test All Cases" to verify your full adder
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="controls">
+            <button id="resetBtn">Reset Level</button>
+            <button id="checkBtn">Check Solution</button>
+            <button id="nextBtn" disabled>Next Level</button>
+        </div>
+
+        <div id="levelSelect">
+            <h3>Level Select</h3>
+            <div id="levelGrid"></div>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

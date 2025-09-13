@@ -1,0 +1,17 @@
+{
+  "name": "flow-master-logic-gates",
+  "version": "1.0.0",
+  "description": "Logic gate learning game with sequential circuit challenges",
+  "main": "index.html",
+  "scripts": {
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^1.0.0",
+    "jsdom": "^23.0.0"
+  },
+  "author": "Flow Master Team",
+  "license": "MIT"
+}
